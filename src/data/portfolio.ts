@@ -89,7 +89,8 @@ export const portfolioData: PortfolioData = {
             endDate: '2024-06-01',
             isOngoing: false,
             location: 'Ahmedabad, India',
-            type: 'full-time'
+            type: 'full-time',
+            logo: '/experience/spectrum-logo.webp'
         },
         {
             id: 'prof-1',
