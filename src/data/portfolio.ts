@@ -104,7 +104,7 @@ export const portfolioData: PortfolioData = {
             isOngoing: false,
             location: 'Ahmedabad, India',
             type: 'full-time',
-            logo: '/experience/icat-logo.png'
+            logo: '/experience/genuine-bags-storefront.png'
         },
         {
             id: 'prof-2',
@@ -132,7 +132,7 @@ export const portfolioData: PortfolioData = {
             isOngoing: false,
             location: 'Remote / Hybrid',
             type: 'internship',
-            logo: '/experience/genuine-bags-storefront.png'
+            logo: '/experience/icat-logo.png'
         },
         {
             id: 'prof-4',
