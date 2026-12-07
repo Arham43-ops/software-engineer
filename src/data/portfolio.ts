@@ -144,7 +144,8 @@ export const portfolioData: PortfolioData = {
             endDate: '2026-10-01',
             isOngoing: false,
             location: 'India',
-            type: 'full-time'
+            type: 'full-time',
+            logo: '/experience/cair-logo.webp'
         },
         {
             id: 'prof-5',
