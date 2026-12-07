@@ -79,6 +79,19 @@ export const portfolioData: PortfolioData = {
     ],
     experiences: [
         {
+            id: 'prof-0',
+            company: 'Spectrum Tours & Travels',
+            position: 'Office Manager',
+            description: 'Managing day-to-day office administration and coordinating routine operational activities.',
+            responsibilities: ['Office administration and daily operations', 'Coordination of office activities and schedules', 'Maintaining office records and documentation', 'Supporting internal communication and operational workflows'],
+            skills: ['Office Administration', 'Operations Coordination', 'Documentation', 'Communication'],
+            startDate: '2023-09-01',
+            endDate: '2024-06-01',
+            isOngoing: false,
+            location: 'Ahmedabad, India',
+            type: 'full-time'
+        },
+        {
             id: 'prof-1',
             company: 'Genuine Bags',
             position: 'E-commerce Operations & Digital Platforms Specialist',
