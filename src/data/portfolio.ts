@@ -5,13 +5,13 @@ export const portfolioData: PortfolioData = {
         name: 'Arham Topiwala',
         title: 'Full Stack Web Developer',
         subtitle: 'Full Stack Web Developer | Scalable Applications | RESTful API Integrations | Performance Optimization',
-        bio: 'Full Stack Web Development professional with 2 years of experience in web design and development and data management & systems. Expert in RESTful API integrations and responsive UI engineering.',
+        bio: 'Full Stack Web Developer with hands-on experience in web design, application development, data management, and digital operations. Builds responsive interfaces, RESTful API integrations, and database-backed applications.',
         avatar: '/gallery/new-photo-1.jpeg',
         location: 'Ahmedabad, Gujarat',
         email: 'topiwalaarham07@gmail.com',
         phone: '+91-95129 59909',
         resumeUrl: '/resume',
-        website: 'https://github.com/Arham43-ops',
+        website: 'https://www.stacklore.tech',
         languages: [{ name: 'English', level: 'Native' }],
         socialLinks: [
             { platform: 'GitHub', url: 'https://github.com/Arham43-ops', icon: 'github', username: 'Arham43-ops' },
@@ -78,9 +78,73 @@ export const portfolioData: PortfolioData = {
         }
     ],
     experiences: [
-        { id: 'prof-1', company: 'ICAT Internship Studio', position: 'Web Design and Development Intern', description: 'Architecting responsive web interfaces, modular REST APIs and performance improvements.', responsibilities: ['Responsive interface engineering', 'RESTful API development', 'Performance optimization', 'Accessibility and security audits', 'Agile collaboration'], skills: ['JavaScript', 'React.js', 'CSS3', 'RESTful APIs', 'Performance Optimization', 'WCAG Accessibility', 'Agile/Scrum'], startDate: '2025-10-01', endDate: '2026-02-01', isOngoing: false, location: 'Remote / Hybrid', type: 'internship', logo: '/experience/icat-logo.png' },
-        { id: 'prof-2', company: 'Injala Pvt. Ltd', position: 'Data Management & Systems Specialist (Contract)', description: 'Executing data ingestion and automated validation workflows.', responsibilities: ['Data ingestion and validation', 'Data cleansing', 'Verification protocols', 'Technical documentation'], skills: ['Data Management', 'PostgreSQL', 'SQL', 'Data Cleansing', 'ETL Processing'], startDate: '2025-07-01', endDate: '2025-08-01', isOngoing: false, location: 'Ahmedabad, India', type: 'contract', logo: '/experience/injala-logo.png' },
-        { id: 'prof-3', company: 'Genuine Bags', position: 'E-Commerce Operations & Digital Platforms Specialist', description: 'Managing e-commerce workflows, digital catalogs and automation.', responsibilities: ['Product catalog deployment', 'Inventory synchronization', 'Digital order processing', 'Marketplace content management'], skills: ['E-Commerce Platforms', 'Metadata Architecture', 'Automation Scripts', 'Inventory Optimization'], startDate: '2024-06-01', endDate: '2025-07-01', isOngoing: false, location: 'Ahmedabad, India', type: 'full-time', logo: '/experience/genuine-bags-storefront.png' }
+        {
+            id: 'prof-1',
+            company: 'Genuine Bags',
+            position: 'E-commerce Operations & Digital Platforms Specialist',
+            description: 'Managing e-commerce operations, digital platforms, product information, and day-to-day marketplace workflows.',
+            responsibilities: ['E-commerce operations', 'Digital catalog and product information management', 'Marketplace workflow coordination', 'Order and inventory process support'],
+            skills: ['E-commerce Operations', 'Digital Platforms', 'Product Catalog Management', 'Marketplace Operations'],
+            startDate: '2024-06-01',
+            endDate: '2025-07-01',
+            isOngoing: false,
+            location: 'Ahmedabad, India',
+            type: 'full-time',
+            logo: '/experience/genuine-bags-storefront.png'
+        },
+        {
+            id: 'prof-2',
+            company: 'Injala Pvt Ltd',
+            position: 'Data Management & Systems Specialists (Contract)',
+            description: 'Supporting data management and systems-related workflows during a contract engagement.',
+            responsibilities: ['Data management and organization', 'Systems and records maintenance', 'Data validation and quality checks', 'Process documentation'],
+            skills: ['Data Management', 'Systems Operations', 'Data Validation', 'Documentation'],
+            startDate: '2025-07-01',
+            endDate: '2025-10-01',
+            isOngoing: false,
+            location: 'Ahmedabad, India',
+            type: 'contract',
+            logo: '/experience/injala-logo.png'
+        },
+        {
+            id: 'prof-3',
+            company: 'ICAT Internship Studio',
+            position: 'Web Design & Development Intern',
+            description: 'Working on web design and development tasks, building responsive interfaces and supporting application development.',
+            responsibilities: ['Responsive web interface development', 'Frontend implementation', 'RESTful API integration', 'Testing and refinement of web experiences'],
+            skills: ['HTML', 'CSS', 'JavaScript', 'React.js', 'RESTful APIs', 'Responsive Design'],
+            startDate: '2025-10-01',
+            endDate: '2026-02-01',
+            isOngoing: false,
+            location: 'Remote / Hybrid',
+            type: 'internship',
+            logo: '/experience/icat-logo.png'
+        },
+        {
+            id: 'prof-4',
+            company: 'Cair Euromatic Automation Pvt Ltd',
+            position: 'GeM Tender Executive',
+            description: 'Handling GeM tender-related work and supporting tender documentation and coordination processes.',
+            responsibilities: ['GeM tender workflow support', 'Tender documentation', 'Bid-related coordination', 'Maintaining tender records'],
+            skills: ['Government e-Marketplace (GeM)', 'Tender Documentation', 'Bid Coordination', 'Record Management'],
+            startDate: '2026-06-01',
+            endDate: '2026-10-01',
+            isOngoing: false,
+            location: 'India',
+            type: 'full-time'
+        },
+        {
+            id: 'prof-5',
+            company: 'Selva Infotech',
+            position: 'Associate Recruiter',
+            description: 'Supporting recruitment operations through candidate sourcing, screening, and communication.',
+            responsibilities: ['Candidate sourcing', 'Initial candidate screening', 'Candidate communication and follow-ups', 'Recruitment process coordination'],
+            skills: ['Recruitment', 'Candidate Sourcing', 'Candidate Screening', 'Communication', 'Recruitment Coordination'],
+            startDate: '2026-11-01',
+            isOngoing: true,
+            location: 'Ahmedabad, India',
+            type: 'full-time'
+        }
     ],
     education: [
         { id: 'edu-1', institution: 'L. J. University', degree: 'Bachelor of Science', major: 'Information Technology (BSc IT)', startDate: '2023-08-01', endDate: '2026-06-01', isOngoing: false, gpa: '6.5/8', location: 'Ahmedabad, India', activities: ['Web Development Engineering', 'Database Schema & Query Optimization', 'RESTful API Labs'], achievements: ['Specialized in Full Stack Web Development and Data Systems', 'Engineered modular backend & responsive UI projects'] },

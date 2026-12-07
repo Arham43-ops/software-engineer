@@ -852,7 +852,7 @@ function ExperienceTimeline({ isLowPowerMode }: { isLowPowerMode: boolean }) {
     const groupedExperiences = useMemo(() => {
         const groups: { [key: string]: Experience[] } = {};
 
-        const sortedAll = [...experiences].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+        const sortedAll = [...experiences].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 
         sortedAll.forEach(exp => {
             const year = new Date(exp.startDate).getFullYear().toString();
@@ -863,7 +863,7 @@ function ExperienceTimeline({ isLowPowerMode }: { isLowPowerMode: boolean }) {
         });
 
         return Object.keys(groups)
-            .sort((a, b) => parseInt(b) - parseInt(a))
+            .sort((a, b) => parseInt(a) - parseInt(b))
             .map(year => ({
                 title: year,
                 experiences: groups[year]

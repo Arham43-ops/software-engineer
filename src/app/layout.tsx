@@ -31,21 +31,24 @@ const signature = Alex_Brush({
     display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://portfolio-07.antideploy.com';
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.stacklore.tech').replace(/\/$/, '');
 const siteName = 'Arham Topiwala Portfolio';
 const siteDescription =
-    'Arham Topiwala is a Full Stack Web Developer specializing in scalable web applications, RESTful APIs, performance optimization, databases, and AI integrations.';
+    'Explore the portfolio of Arham Topiwala, a Full Stack Web Developer based in Ahmedabad, India. Discover web applications, software projects, technical skills, and experience across frontend, backend, APIs, databases, and AI integrations.';
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
     title: {
-        default: 'Arham Topiwala | Full Stack Web Developer',
+        default: 'Arham Topiwala | Full Stack Web Developer in Ahmedabad, India',
         template: '%s | Arham Topiwala',
     },
     description: siteDescription,
     keywords: [
         'Arham Topiwala',
         'Full Stack Web Developer',
+        'Full Stack Web Developer India',
+        'Web Developer Portfolio',
+        'Software Developer Portfolio',
         'Full Stack Developer Ahmedabad',
         'React Developer',
         'Next.js Developer',
@@ -54,6 +57,8 @@ export const metadata: Metadata = {
         'Python Developer',
         'TypeScript Developer',
         'Web Performance Optimization',
+        'Personal Portfolio',
+        'Arham Topiwala Developer',
     ],
     authors: [{ name: 'Arham Topiwala', url: siteUrl }],
     creator: 'Arham Topiwala',
@@ -63,9 +68,9 @@ export const metadata: Metadata = {
     },
     openGraph: {
         type: 'website',
-        locale: 'en_US',
-        url: siteUrl,
-        title: 'Arham Topiwala | Full Stack Web Developer',
+        locale: 'en_IN',
+        url: `${siteUrl}/`,
+        title: 'Arham Topiwala | Full Stack Web Developer in Ahmedabad, India',
         description: siteDescription,
         siteName,
         images: [
@@ -79,7 +84,7 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Arham Topiwala | Full Stack Web Developer',
+        title: 'Arham Topiwala | Full Stack Web Developer in Ahmedabad, India',
         description: siteDescription,
         images: ['/opengraph-image'],
     },
@@ -136,6 +141,16 @@ const personSchema = {
         addressCountry: 'IN',
     },
     sameAs: portfolioData.personal.socialLinks.map((link) => link.url),
+    knowsAbout: [
+        'Full-stack web development',
+        'React and Next.js',
+        'TypeScript and JavaScript',
+        'Python and Django',
+        'RESTful API development',
+        'Database design and management',
+        'AI integrations',
+        'Android development',
+    ],
 };
 
 const websiteSchema = {
@@ -149,6 +164,19 @@ const websiteSchema = {
         '@id': `${siteUrl}/#person`,
     },
     inLanguage: 'en-US',
+};
+
+
+const profilePageSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    '@id': `${siteUrl}/#profilepage`,
+    url: `${siteUrl}/`,
+    name: 'Arham Topiwala | Full Stack Web Developer in Ahmedabad, India',
+    description: siteDescription,
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    mainEntity: { '@id': `${siteUrl}/#person` },
+    inLanguage: 'en-IN',
 };
 
 export default async function RootLayout({
@@ -169,6 +197,10 @@ export default async function RootLayout({
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(profilePageSchema) }}
                 />
                 <ThemeProvider>
                     <I18nProvider locale={locale} messages={messages}>
