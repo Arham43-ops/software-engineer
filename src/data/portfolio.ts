@@ -157,7 +157,8 @@ export const portfolioData: PortfolioData = {
             startDate: '2026-11-01',
             isOngoing: true,
             location: 'Ahmedabad, India',
-            type: 'full-time'
+            type: 'full-time',
+            logo: '/experience/selva-logo.webp'
         }
     ],
     education: [
