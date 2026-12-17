@@ -57,7 +57,6 @@ const highlightContent = {
 
 import { usePerformance } from '@/hooks/usePerformance';
 
-import { getJourneyImages } from '@/app/actions/getJourneyImages';
 
 function ExperienceHighlightSection({ type, isLowPowerMode }: { type: TabType; isLowPowerMode: boolean }) {
     const content = highlightContent[type];

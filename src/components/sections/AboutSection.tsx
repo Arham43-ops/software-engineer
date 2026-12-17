@@ -47,12 +47,10 @@ const showcaseMembers = [
         role: exp.position,
         description: exp.description,
         period: formatExperiencePeriod(exp.startDate, exp.endDate),
-        image: {
-            'prof-1': '/experience/icat-logo.png',
-            'prof-2': '/experience/injala-logo.png',
-            'prof-3': '/experience/genuine-bags-storefront.png',
-        }[exp.id] || '/about/hero-profile-artwork.png',
-        imageFit: exp.id === 'prof-3' ? 'cover' : 'contain',
+        // Keep the homepage cards aligned with the canonical experience data.
+        image: exp.logo || '/about/hero-profile-artwork.png',
+        // Genuine Bags uses a storefront photo; the remaining assets are company logos.
+        imageFit: exp.id === 'prof-1' ? 'cover' : 'contain',
         social: exp.externalLink ? { website: Array.isArray(exp.externalLink) ? exp.externalLink[0] : exp.externalLink } : undefined,
     })),
     // 6. View more
