@@ -718,32 +718,10 @@ function TimelineGallery({ images, id, title, externalLink, logo }: { images: st
     const [verifiedImages, setVerifiedImages] = useState<string[]>([]);
 
     useEffect(() => {
-        const checkImages = async () => {
-            if (images.length > 0) {
-                setVerifiedImages(images);
-                return;
-            }
-
-            if (!title) {
-                setVerifiedImages([]);
-                return;
-            }
-
-
-
-            const baseSlug = slugify(title);
-
-            try {
-                const results = await getJourneyImages(baseSlug);
-                setVerifiedImages(results);
-            } catch (error) {
-                console.error("Failed to verify images", error);
-                setVerifiedImages([]);
-            }
-        };
-
-        checkImages();
-    }, [images, title]);
+        // Use only images explicitly assigned to this experience.
+        // Title-based image discovery can surface unrelated photos.
+        setVerifiedImages(images);
+    }, [images]);
 
     const allImages = verifiedImages.map((src, i) => ({ src, index: i, type: 'image' as const }));
     const validImages = allImages.filter(img => !failedImages.has(img.index));
@@ -910,9 +888,23 @@ function ExperienceTimeline({ isLowPowerMode }: { isLowPowerMode: boolean }) {
                                 <h3 className="text-xl font-bold text-neutral-900 dark:text-white leading-tight">
                                     {exp.position}
                                 </h3>
-                                <p className="text-lg font-medium text-primary">
-                                    {exp.company}
-                                </p>
+                                <div className="flex items-center gap-3 mt-1">
+                                    {exp.logo && (
+                                        <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md border border-neutral-200/70 bg-white p-1 dark:border-neutral-700">
+                                            <Image
+                                                src={exp.logo}
+                                                alt={`${exp.company} logo`}
+                                                fill
+                                                unoptimized
+                                                sizes="56px"
+                                                className="object-contain p-1"
+                                            />
+                                        </div>
+                                    )}
+                                    <p className="text-lg font-medium text-primary">
+                                        {exp.company}
+                                    </p>
+                                </div>
                             </div>
                             <div className="flex flex-col sm:items-end gap-2">
                                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400 bg-neutral-100 dark:bg-neutral-900 px-2 py-1 rounded w-fit">

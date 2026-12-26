@@ -62,16 +62,12 @@ export function ArcRevealHero({
   // Synchronously handle route change during render! 
   // This PREVENTS the new page from appearing BEFORE the preloader animation starts!
   if (pathname !== prevPathname) {
-    const isBackToProjects = prevPathname.startsWith('/projects/') && pathname === '/projects';
-    const isBackToBlog = prevPathname.startsWith('/blog/') && pathname === '/blog';
+    // Route navigation should never cover the destination with a blocking
+    // full-screen loader. Keep the intro only for the initial page load.
     setPrevPathname(pathname);
-    
-    // Skip preloader if navigating back to the main listing page from a detail page
-    if (!isBackToProjects && !isBackToBlog) {
-        setPhase("intro");
-        setIndex(0);
-        progress.set(0);
-    }
+    setRenderedChildren(children);
+    setPhase("done");
+    progress.set(2);
   }
 
   // Optimization: Defer rendering the NEW page until the screen is fully covered by the black preloader.
