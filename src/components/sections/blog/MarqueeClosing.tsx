@@ -6,7 +6,7 @@ import { LiquidOcean } from '@/components/ui/liquid-ocean';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useEffect, useState } from 'react';
 
 import { usePerformance } from '@/hooks/usePerformance';

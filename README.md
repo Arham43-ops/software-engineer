@@ -84,15 +84,20 @@ Use `.env.local` for local credentials. It is intentionally ignored by Git. All 
 
 | Variable | Used by | Notes |
 | --- | --- | --- |
-| `NEXT_PUBLIC_GITHUB_USERNAME` | GitHub widgets | Public GitHub username displayed by data endpoints. |
-| `GITHUB_TOKEN` | GitHub API routes | Personal access token for higher GitHub API limits. |
+| `NEXT_PUBLIC_SITE_URL` | SEO / sitemap / robots | Public base URL of the site (e.g. `http://localhost:3000` locally). |
+| `GROQ_API_KEY` | Chat API | Groq key for the AI chatbot — free from [console.groq.com/keys](https://console.groq.com/keys). |
+| `GEMINI_API_KEY` | Chat API | Optional Gemini key — free from [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Used as fallback, or primary if `GROQ_API_KEY` is empty. |
+| `GROQ_MODEL` / `GEMINI_MODEL` | Chat API | Optional model overrides (defaults: `openai/gpt-oss-120b` and `gemini-2.5-flash`). |
+| `GITHUB_TOKEN` | GitHub API routes | Token used by `/api/github-stats` and `/api/github-languages`. |
 | `WAKATIME_API_KEY` | WakaTime API routes | WakaTime API key. |
-| `GROQ_API_KEY` | Chat API | Groq provider key for the chatbot. |
-| `GEMINI_API_KEY` | Chat API | Gemini fallback/provider key for the chatbot. |
-| `EMAIL_USER` | Contact API | Gmail address used to send contact-form messages. |
+| `LEETCODE_USERNAME` | LeetCode API route | Optional username (defaults to `arham43-ops`). |
+| `KAGGLE_USERNAME` / `KAGGLE_API_TOKEN` | Kaggle API route | Credentials for `/api/kaggle-stats`. |
+| `EMAIL_USER` | Contact API | Gmail address used to send and receive contact-form messages. |
 | `EMAIL_APP_PASSWORD` | Contact API | Gmail app password; never use an account password. |
 
-See [`.env.example`](.env.example) for the required names. Do not commit real keys or passwords.
+See [`.env.example`](.env.example) for the full template. Do not commit real keys or passwords.
+
+> **AI Assistant setup:** Set `GROQ_API_KEY` (or `GEMINI_API_KEY`) in `.env.local` and restart `npm run dev` (`Ctrl+C`, then `npm run dev`). On Vercel or other hosts, add the key(s) under Project Settings → Environment Variables.
 
 ## Available commands
 

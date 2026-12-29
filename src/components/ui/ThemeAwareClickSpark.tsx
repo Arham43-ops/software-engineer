@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/providers/ThemeProvider';
 import ClickSpark from '@/components/ClickSpark';
 
 export const ThemeAwareClickSpark = ({ children }: { children: React.ReactNode }) => {

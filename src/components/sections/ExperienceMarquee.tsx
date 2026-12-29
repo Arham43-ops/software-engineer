@@ -141,7 +141,7 @@ function ParallaxText({ children, baseVelocity = 100, isLowPowerMode = false }: 
     );
 }
 
-const GalleryItem = ({ logoSrc }: { logoSrc: string }) => {
+const GalleryItem = ({ logoSrc, company }: { logoSrc: string; company?: string }) => {
     // Only invert logos that are purely black text on transparent backgrounds in dark mode.
     const needsInvertInDarkMode = false;
 
@@ -159,7 +159,7 @@ const GalleryItem = ({ logoSrc }: { logoSrc: string }) => {
         <div className="relative shrink-0 w-[clamp(140px,30vw,200px)] h-[clamp(80px,15vw,120px)] md:w-[280px] md:h-[160px] flex items-center justify-center group cursor-pointer transition-all duration-300 hover:scale-105">
             <Image
                 src={logoSrc}
-                alt="Partner Logo"
+                alt={company ? `${company} logo` : "Company logo"}
                 fill
                 sizes="(max-width: 768px) 160px, 280px"
                 priority
@@ -172,17 +172,17 @@ const GalleryItem = ({ logoSrc }: { logoSrc: string }) => {
 
 export default function ExperienceMarquee() {
     const { isLowPowerMode } = usePerformance();
-    const allLogos = [
-        "/experience/icat-logo.png",
-        "/experience/injala-logo.png",
-        "/experience/genuine-bags-storefront.png",
-    ];
+    const allLogos = portfolioData.experiences
+        .filter((exp) => Boolean(exp.logo))
+        .map((exp) => ({ src: exp.logo as string, company: exp.company }));
 
-    // Balance rows: 12 in row 1, 11 in row 2
-    const row1 = allLogos.slice(0, 12);
-    const row2 = allLogos.slice(12);
+    // Split the available logos between both rows so neither row is empty.
+    const splitAt = Math.ceil(allLogos.length / 2);
+    const row1 = allLogos.slice(0, splitAt);
+    const row2 = allLogos.slice(splitAt);
 
-    const ensureLength = (items: string[]) => {
+    const ensureLength = (items: { src: string; company: string }[]) => {
+        if (items.length === 0) return [];
         let repeated = [...items];
         while (repeated.length < 12) {
             repeated = [...repeated, ...items];
@@ -200,14 +200,14 @@ export default function ExperienceMarquee() {
                 {/* Row 1: LEFT → RIGHT */}
                 <ParallaxText baseVelocity={40} isLowPowerMode={isLowPowerMode}>
                     {ensureLength(row1).map((logo, idx) => (
-                        <GalleryItem key={`r1-${idx}`} logoSrc={logo} />
+                        <GalleryItem key={`r1-${idx}`} logoSrc={logo.src} company={logo.company} />
                     ))}
                 </ParallaxText>
 
                 {/* Row 2: RIGHT → LEFT */}
                 <ParallaxText baseVelocity={-40} isLowPowerMode={isLowPowerMode}>
                     {ensureLength(row2).map((logo, idx) => (
-                        <GalleryItem key={`r2-${idx}`} logoSrc={logo} />
+                        <GalleryItem key={`r2-${idx}`} logoSrc={logo.src} company={logo.company} />
                     ))}
                 </ParallaxText>
             </div>

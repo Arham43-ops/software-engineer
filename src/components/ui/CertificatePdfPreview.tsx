@@ -1,12 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
-import { Document, Page, pdfjs } from "react-pdf";
 
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url,
-).toString();
+// react-pdf / pdfjs-dist require browser globals (e.g. DOMMatrix) at module
+// evaluation time, so they must only ever be loaded in the browser.
+const CertificatePdfCanvas = dynamic(() => import("./CertificatePdfCanvas"), {
+  ssr: false,
+  loading: () => <div className="absolute inset-0 animate-pulse bg-white" />,
+});
 
 interface CertificatePdfPreviewProps {
   src: string;
@@ -49,22 +51,10 @@ export default function CertificatePdfPreview({ src, className = "" }: Certifica
   return (
     <div ref={containerRef} className={`relative h-full w-full overflow-hidden bg-white ${className}`}>
       {visible ? (
-        <Document
-          file={src}
-          loading={<div className="absolute inset-0 animate-pulse bg-white" />}
-          error={<div className="absolute inset-0 bg-white" />}
-          className="flex h-full w-full items-start justify-center overflow-hidden"
-        >
-          <Page
-            pageNumber={1}
-            width={width}
-            renderTextLayer={false}
-            renderAnnotationLayer={false}
-            renderForms={false}
-            className="block !m-0"
-          />
-        </Document>
-      ) : null}
+        <CertificatePdfCanvas src={src} width={width} />
+      ) : (
+        <div className="absolute inset-0 bg-white" />
+      )}
     </div>
   );
 }

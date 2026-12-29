@@ -4,7 +4,78 @@ import { portfolioData } from '@/data/portfolio';
 interface Message { role: 'user' | 'assistant'; content: string; }
 interface ChatRequest { messages: Message[]; locale?: string; }
 
-const GROQ_MODEL = 'openai/gpt-oss-120b';
+const DEFAULT_GROQ_MODEL = 'openai/gpt-oss-120b';
+const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+
+type ChatTurn = { role: 'user' | 'assistant'; content: string };
+
+async function callGroq(apiKey: string, model: string, messages: ChatTurn[], systemPrompt: string): Promise<string> {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: systemPrompt }, ...messages],
+            temperature: 0.55,
+            top_p: 0.9,
+            reasoning_effort: 'medium',
+            max_completion_tokens: 1600,
+            stream: false,
+        }),
+    });
+
+    if (!response.ok) {
+        const errorBody = await response.text();
+        throw new Error(`Groq API returned ${response.status}: ${errorBody}`);
+    }
+
+    const data = await response.json();
+    const reply = data?.choices?.[0]?.message?.content;
+    if (typeof reply !== 'string' || !reply.trim()) throw new Error('Groq returned an empty response.');
+    return reply.trim();
+}
+
+async function callGemini(apiKey: string, model: string, messages: ChatTurn[], systemPrompt: string): Promise<string> {
+    // Gemini uses roles 'user' and 'model' with alternating turns.
+    const contents: { role: 'user' | 'model'; parts: { text: string }[] }[] = [];
+    for (const message of messages) {
+        const role = message.role === 'assistant' ? 'model' : 'user';
+        const last = contents[contents.length - 1];
+        if (last && last.role === role) {
+            last.parts.push({ text: message.content });
+        } else {
+            contents.push({ role, parts: [{ text: message.content }] });
+        }
+    }
+    if (contents[0]?.role !== 'user') {
+        contents.unshift({ role: 'user', parts: [{ text: 'Hello' }] });
+    }
+
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents,
+            generationConfig: {
+                temperature: 0.55,
+                topP: 0.9,
+                maxOutputTokens: 2048,
+            },
+        }),
+    });
+
+    if (!response.ok) {
+        const errorBody = await response.text();
+        throw new Error(`Gemini API returned ${response.status}: ${errorBody}`);
+    }
+
+    const data = await response.json();
+    const parts = data?.candidates?.[0]?.content?.parts;
+    const reply = Array.isArray(parts) ? parts.map((part: { text?: string }) => part?.text ?? '').join('').trim() : '';
+    if (!reply) throw new Error('Gemini returned an empty response.');
+    return reply;
+}
 
 function formatDate(value?: string) {
     if (!value) return '';
@@ -108,36 +179,40 @@ export async function POST(req: NextRequest) {
 
         if (!messages.length || messages[messages.length - 1].role !== 'user') return NextResponse.json({ error: 'The latest message must come from the user.' }, { status: 400 });
 
-        const apiKey = process.env.GROQ_API_KEY;
-        if (!apiKey) {
-            console.error('[Chat] GROQ_API_KEY is not configured.');
-            return NextResponse.json({ error: 'The AI assistant is not configured yet.' }, { status: 503 });
+        const groqKey = process.env.GROQ_API_KEY?.trim();
+        const geminiKey = process.env.GEMINI_API_KEY?.trim();
+        const groqModel = process.env.GROQ_MODEL?.trim() || DEFAULT_GROQ_MODEL;
+        const geminiModel = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+        const systemPrompt = buildSystemPrompt(body.locale);
+
+        if (!groqKey && !geminiKey) {
+            console.error('[Chat] Neither GROQ_API_KEY nor GEMINI_API_KEY is configured. Add one to .env.local and restart the dev server.');
+            return NextResponse.json({
+                error: 'The AI assistant is not configured yet. Add a GROQ_API_KEY or GEMINI_API_KEY to .env.local and restart the server.'
+            }, { status: 503 });
         }
 
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-            body: JSON.stringify({
-                model: GROQ_MODEL,
-                messages: [{ role: 'system', content: buildSystemPrompt(body.locale) }, ...messages],
-                temperature: 0.55,
-                top_p: 0.9,
-                reasoning_effort: 'medium',
-                max_completion_tokens: 1600,
-                stream: false,
-            }),
-        });
-
-        if (!response.ok) {
-            const errorBody = await response.text();
-            console.error(`[Chat] Groq API returned ${response.status}:`, errorBody);
-            return NextResponse.json({ error: 'The AI service rejected the request. Please try again in a moment.' }, { status: 502 });
+        const providers: Array<{ name: 'groq' | 'gemini'; model: string; run: () => Promise<string> }> = [];
+        if (groqKey) {
+            providers.push({ name: 'groq', model: groqModel, run: () => callGroq(groqKey, groqModel, messages, systemPrompt) });
+        }
+        if (geminiKey) {
+            providers.push({ name: 'gemini', model: geminiModel, run: () => callGemini(geminiKey, geminiModel, messages, systemPrompt) });
         }
 
-        const data = await response.json();
-        const reply = data?.choices?.[0]?.message?.content;
-        if (typeof reply !== 'string' || !reply.trim()) return NextResponse.json({ error: 'The AI assistant returned an empty response.' }, { status: 502 });
-        return NextResponse.json({ reply: reply.trim(), provider: 'groq', model: GROQ_MODEL });
+        let lastError: unknown = null;
+        for (const provider of providers) {
+            try {
+                const reply = await provider.run();
+                return NextResponse.json({ reply, provider: provider.name, model: provider.model });
+            } catch (error) {
+                lastError = error;
+                console.error(`[Chat] ${provider.name} request failed:`, error instanceof Error ? error.message : error);
+            }
+        }
+
+        console.error('[Chat] All configured AI providers failed:', lastError);
+        return NextResponse.json({ error: 'The AI service rejected the request. Please check your API key or try again in a moment.' }, { status: 502 });
     } catch (error) {
         console.error('[Chat] Request failed:', error);
         return NextResponse.json({ error: 'Unable to process the request right now.' }, { status: 500 });
@@ -145,5 +220,11 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
-    return NextResponse.json({ status: 'ok', provider: 'groq', model: GROQ_MODEL, configured: Boolean(process.env.GROQ_API_KEY) });
+    const groqConfigured = Boolean(process.env.GROQ_API_KEY?.trim());
+    const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
+    return NextResponse.json({
+        status: 'ok',
+        configured: groqConfigured || geminiConfigured,
+        providers: { groq: groqConfigured, gemini: geminiConfigured },
+    });
 }

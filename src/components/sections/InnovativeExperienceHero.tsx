@@ -6,11 +6,13 @@ import { Plus, ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import Link from 'next/link';
+import { portfolioData } from '@/data/portfolio';
 
 interface NodeData {
     label: string;
     description: string;
     imageUrl?: string;
+    isLogo?: boolean;
     orbitIndex: number; // 0 for inner, 1 for outer
     position: number; // 0 to 1 along the orbit
 }
@@ -21,6 +23,15 @@ interface InnovativeExperienceHeroProps {
     highlight: string;
     description: string;
 }
+
+const EXPERIENCE_ORBIT_SLOTS = [
+    { orbitIndex: 0, position: 0.15 },
+    { orbitIndex: 1, position: 0.35 },
+    { orbitIndex: 0, position: 0.55 },
+    { orbitIndex: 1, position: 0.75 },
+    { orbitIndex: 0, position: 0.9 },
+    { orbitIndex: 1, position: 0.02 },
+];
 
 const NODES_DATA: Record<string, NodeData[]> = {
     education: [
@@ -35,11 +46,19 @@ const NODES_DATA: Record<string, NodeData[]> = {
         { label: 'Automation', description: 'Turning repetitive workflows into reliable scripts and scalable processes.', orbitIndex: 0, position: 0.9, imageUrl: "/gallery/new-photo-5.jpeg" },
         { label: 'Performance', description: 'Optimizing responsive interfaces, application performance, and delivery workflows.', orbitIndex: 1, position: 0.02, imageUrl: "/gallery/new-photo-6.jpeg" },
     ],
-    experience: [
-        { label: 'ICAT Internship Studio', description: 'Web Design and Development Intern — responsive interfaces, REST APIs, and performance.', orbitIndex: 0, position: 0.2, imageUrl: "/gallery/new-photo-1.jpeg" },
-        { label: 'Injala Pvt. Ltd', description: 'Data Management & Systems Specialist — ingestion, validation, cleansing, and ETL.', orbitIndex: 1, position: 0.5, imageUrl: "/gallery/new-photo-3.jpeg" },
-        { label: 'Genuine Bags', description: 'E-Commerce Operations & Digital Platforms Specialist — catalogs, inventory, and automation.', orbitIndex: 0, position: 0.8, imageUrl: "/gallery/new-photo-5.jpeg" },
-    ],
+    experience: portfolioData.experiences
+        .filter((exp) => Boolean(exp.logo))
+        .map((exp, index) => {
+            const slot = EXPERIENCE_ORBIT_SLOTS[index % EXPERIENCE_ORBIT_SLOTS.length];
+            return {
+                label: exp.company,
+                description: exp.position,
+                orbitIndex: slot.orbitIndex,
+                position: slot.position,
+                imageUrl: exp.logo,
+                isLogo: true,
+            };
+        }),
 };
 
 const OUTER_PATH = "M 100,300 a 400,180 -15 1,0 800,0 a 400,180 -15 1,0 -800,0";
@@ -163,15 +182,26 @@ function OrbitalNode({ node, isHovered, onHover, onLeave }: {
                                     </div>
 
                                     {/* Image Visualization Area */}
-                                    <div className="aspect-video relative rounded-xl bg-neutral-900/50 dark:bg-neutral-200/50 overflow-hidden border border-white/5 dark:border-black/5">
+                                    <div className={cn(
+                                        "aspect-video relative rounded-xl overflow-hidden border border-white/5 dark:border-black/5",
+                                        node.isLogo ? "bg-white p-4" : "bg-neutral-900/50 dark:bg-neutral-200/50"
+                                    )}>
                                         {node.imageUrl ? (
-                                            <Image src={node.imageUrl} alt={node.label} fill sizes="(max-width: 768px) 50px, 100px" className="object-cover" />
+                                            <Image
+                                                src={node.imageUrl}
+                                                alt={`${node.label} logo`}
+                                                fill
+                                                sizes="320px"
+                                                className={node.isLogo ? "object-contain" : "object-cover"}
+                                            />
                                         ) : (
                                             <div className="absolute inset-0 flex items-center justify-center text-[10px] uppercase tracking-widest text-white/20 dark:text-black/20 font-mono">
                                                 Visualization Area
                                             </div>
                                         )}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/60 dark:from-neutral-50/60 to-transparent" />
+                                        {!node.isLogo && (
+                                            <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/60 dark:from-neutral-50/60 to-transparent" />
+                                        )}
                                     </div>
                                 </div>
                             </motion.div>

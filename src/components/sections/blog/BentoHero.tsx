@@ -13,7 +13,7 @@ import Image from 'next/image';
 import { AnimatedFolder } from '@/components/ui/3d-folder';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/providers/ThemeProvider';
 import { getAllGalleryImages } from '@/app/actions/getGalleryImages';
 
 /* ──────────────────────────────────────────────────────

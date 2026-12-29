@@ -3,8 +3,17 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, Download, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import dynamic from 'next/dynamic';
 import { usePerformance } from '@/hooks/usePerformance';
-import { PdfViewer } from '@/components/ui/pdf-viewer';
+
+// react-pdf accesses browser-only globals (DOMMatrix) at import time.
+const PdfViewer = dynamic(
+    () => import('@/components/ui/pdf-viewer').then((mod) => mod.PdfViewer),
+    {
+        ssr: false,
+        loading: () => <div className="h-full w-full animate-pulse rounded-2xl bg-muted/40" />,
+    },
+);
 
 export default function ResumePage() {
     const { isLowPowerMode } = usePerformance();

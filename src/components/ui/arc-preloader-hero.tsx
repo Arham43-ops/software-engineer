@@ -59,21 +59,6 @@ export function ArcRevealHero({
   // 1 -> 2: Black curve lifts up to reveal page
   const progress = useMotionValue(0);
 
-  // Synchronously handle route change during render! 
-  // This PREVENTS the new page from appearing BEFORE the preloader animation starts!
-  if (pathname !== prevPathname) {
-    const isBackToProjects = prevPathname.startsWith('/projects/') && pathname === '/projects';
-    const isBackToBlog = prevPathname.startsWith('/blog/') && pathname === '/blog';
-    setPrevPathname(pathname);
-    
-    // Skip preloader if navigating back to the main listing page from a detail page
-    if (!isBackToProjects && !isBackToBlog) {
-        setPhase("intro");
-        setIndex(0);
-        progress.set(0);
-    }
-  }
-
   // Optimization: Defer rendering the NEW page until the screen is fully covered by the black preloader.
   // This prevents heavy components (like Three.js/Spline) from freezing the JS thread during the intro animation!
   const isInitialSSR = React.useRef(true);
@@ -82,6 +67,17 @@ export function ArcRevealHero({
   React.useEffect(() => {
     isInitialSSR.current = false;
   }, []);
+
+  // Route navigation should never cover the destination with a blocking
+  // full-screen loader. Keep the intro only for the initial page load.
+  React.useEffect(() => {
+    if (pathname !== prevPathname) {
+      setPrevPathname(pathname);
+      setRenderedChildren(children);
+      setPhase("done");
+      progress.set(2);
+    }
+  }, [pathname, prevPathname, children, progress]);
 
   React.useEffect(() => {
     // Only update the actual rendered page when the screen is fully covered (text/reveal) or animation is done.

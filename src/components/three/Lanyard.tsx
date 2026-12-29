@@ -15,7 +15,7 @@ import {
 } from '@react-three/rapier';
 import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import * as THREE from 'three';
-import { useTheme } from 'next-themes';
+import { useTheme } from '@/providers/ThemeProvider';
 
 import { usePerformance } from '@/hooks/usePerformance';
 import { portfolioData } from '@/data/portfolio';

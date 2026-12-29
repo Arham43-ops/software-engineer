@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { WarpBackground } from "@/components/ui/warp-background";
 import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, AnimatePresence } from "framer-motion";
-import { useTheme } from "next-themes";
+import { useTheme } from '@/providers/ThemeProvider';
 import ImageTrail from "@/components/ImageTrail";
 import Image from "next/image";
 import InfiniteMenu from "@/components/InfiniteMenu";
@@ -40,6 +40,30 @@ const formatExperiencePeriod = (startDate: string, endDate?: string) => {
     return `${format(startDate)} - ${endDate ? format(endDate) : 'Present'}`;
 };
 
+interface ExperienceImageStyle {
+    fit: 'contain' | 'cover';
+    blend?: boolean;
+    paddingClass?: string;
+}
+
+// Tuned per logo based on its real background color and internal padding
+const EXPERIENCE_IMAGE_STYLES: Record<string, ExperienceImageStyle> = {
+    // Pure-black logo background — blends seamlessly into the black frame
+    '/experience/icat-logo.png': { fit: 'contain', blend: true, paddingClass: 'p-4' },
+    // Wide wordmark centered inside a square pure-black canvas — fill width so the wordmark reads clearly
+    '/experience/injala-logo.png': { fit: 'cover', blend: true },
+    // Storefront photo — fill the frame cleanly
+    '/experience/genuine-bags-storefront.png': { fit: 'cover' },
+    // Dark purple/navy banner — fill the black frame edge-to-edge
+    '/experience/selva-logo.webp': { fit: 'cover' },
+    // White-background logo with large vertical margins — crop margins into a clean full-width strip
+    '/experience/spectrum-logo.webp': { fit: 'cover' },
+    // White-background logo close to top/bottom edges — never crop top/bottom
+    '/experience/cair-logo.webp': { fit: 'contain', paddingClass: 'p-3' },
+};
+
+const DEFAULT_EXPERIENCE_IMAGE_STYLE: ExperienceImageStyle = { fit: 'contain', paddingClass: 'p-4' };
+
 const showcaseMembers = [
     ...portfolioData.experiences.map(exp => ({
         id: exp.id,
@@ -47,20 +71,17 @@ const showcaseMembers = [
         role: exp.position,
         description: exp.description,
         period: formatExperiencePeriod(exp.startDate, exp.endDate),
-        image: {
-            'prof-1': '/experience/icat-logo.png',
-            'prof-2': '/experience/injala-logo.png',
-            'prof-3': '/experience/genuine-bags-storefront.png',
-        }[exp.id] || '/about/hero-profile-artwork.png',
-        imageFit: exp.id === 'prof-3' ? 'cover' : 'contain',
+        image: exp.logo,
+        imageStyle: EXPERIENCE_IMAGE_STYLES[exp.logo ?? ''] ?? DEFAULT_EXPERIENCE_IMAGE_STYLE,
         social: exp.externalLink ? { website: Array.isArray(exp.externalLink) ? exp.externalLink[0] : exp.externalLink } : undefined,
     })),
-    // 6. View more
+    // View more
     {
         id: 'view-more',
         name: 'View more',
         role: 'Explore all experiences',
         image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop',
+        imageStyle: { fit: 'cover' } as ExperienceImageStyle,
         social: { website: '/experience' }
     }
 ];
@@ -639,12 +660,20 @@ export default function AboutSection() {
                                                 </p>
                                             )}
 
-                                            <div className="w-full mt-4 rounded-xl border border-neutral-200 dark:border-neutral-800 overflow-hidden relative group/card h-32">
-                                                <img
-                                                    src={member.image}
-                                                    alt={member.name}
-                                                    className={`w-full h-full ${'imageFit' in member && member.imageFit === 'contain' ? 'object-contain p-4' : 'object-cover'} ${member.id === 'prof-2' ? 'scale-[2.1] mix-blend-screen group-hover/card:scale-[2.2]' : 'group-hover/card:scale-105'} opacity-90 group-hover/card:opacity-100 transition-opacity duration-500`}
-                                                />
+                                            <div className="w-full mt-4 h-36 md:h-44 rounded-xl border border-neutral-800/20 dark:border-white/10 bg-black overflow-hidden relative group/card isolate">
+                                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.08),transparent_70%)] pointer-events-none" />
+                                                {member.image && (
+                                                    <img
+                                                        src={member.image}
+                                                        alt={member.name}
+                                                        className={cn(
+                                                            "relative w-full h-full transition-transform duration-500 group-hover/card:scale-105",
+                                                            member.imageStyle.fit === 'contain' ? 'object-contain' : 'object-cover',
+                                                            member.imageStyle.blend && 'mix-blend-screen',
+                                                            member.imageStyle.paddingClass
+                                                        )}
+                                                    />
+                                                )}
                                                 {member.social?.website && (
                                                     <div className="absolute inset-0 bg-black/50 opacity-0 group-hover/card:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-sm">
                                                         <Link href={member.social.website} target="_blank" className="px-5 py-2.5 bg-white text-black text-xs font-bold rounded-full hover:scale-105 transition-transform">
